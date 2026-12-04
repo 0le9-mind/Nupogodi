@@ -7,7 +7,12 @@
 <title>Лови яйця</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--chrome:124px;--pad:10px;}
+:root{--chrome:124px;--pad:10px;
+  --sat:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));
+  --sar:max(env(safe-area-inset-right,0px),var(--tg-safe-area-inset-right,0px));
+  --sab:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
+  --sal:max(env(safe-area-inset-left,0px),var(--tg-safe-area-inset-left,0px));}
+#safe{position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#241709;overscroll-behavior:none;touch-action:none;font-family:"Trebuchet MS",Arial,Helvetica,sans-serif;color:#f3e3bd}
 body{display:flex;justify-content:center;align-items:stretch}
@@ -29,22 +34,6 @@ body{display:flex;justify-content:center;align-items:stretch}
     width:min(100%,calc((100vh - var(--chrome) - 130px) * 1.4));
     width:min(100%,calc((100dvh - var(--chrome) - 130px) * 1.4));}
 }
-@media (orientation:landscape){
-  :root{--pad:6px;--padw:84px}
-  #brand{display:none}
-  #device{max-width:none;gap:8px;grid-template-columns:var(--padw) minmax(0,1fr) var(--padw);grid-template-rows:minmax(0,1fr);grid-template-areas:"padL screen padR"}
-  #screen{justify-self:center;width:100%;
-    max-width:calc((100vh - 2*var(--pad) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.47);
-    max-width:calc((100dvh - 2*var(--pad) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.47);}
-  #bezel{padding:1%;border-radius:10px}
-  #modes{display:block;width:0;height:0}
-  .mbtn{position:fixed;width:calc(var(--padw) - 6px);height:30px;font-size:11px;flex:none;border-radius:8px}
-  #btnA{top:calc(var(--pad) + env(safe-area-inset-top,0px));left:calc(var(--pad) + env(safe-area-inset-left,0px))}
-  #btnB{top:calc(var(--pad) + 36px + env(safe-area-inset-top,0px));left:calc(var(--pad) + env(safe-area-inset-left,0px))}
-  #btnPause{top:calc(var(--pad) + env(safe-area-inset-top,0px));right:calc(var(--pad) + env(safe-area-inset-right,0px))}
-  #btnSound{top:calc(var(--pad) + 36px + env(safe-area-inset-top,0px));right:calc(var(--pad) + env(safe-area-inset-right,0px))}
-  .ctl{width:calc(var(--padw) - 6px);height:clamp(52px,17vh,76px);border-radius:18px}
-}
 #screen{grid-area:screen;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;min-height:0}
 
 #brand{text-align:center;font-weight:800;letter-spacing:4px;font-size:12px;line-height:1;text-transform:uppercase;color:#f0d9a0;text-shadow:0 2px 0 rgba(0,0,0,.45)}
@@ -59,9 +48,10 @@ body{display:flex;justify-content:center;align-items:stretch}
 .mbtn{
   flex:1;height:38px;border:0;border-radius:10px;cursor:pointer;
   background:linear-gradient(#4d3519,#2f1f0d);color:#f3e3bd;
-  font:800 12px/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:.6px;
+  font:800 11px/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:.4px;
   box-shadow:0 3px 0 #170e05,inset 0 1px 1px rgba(255,235,190,.25);touch-action:none}
 .mbtn.on{background:linear-gradient(#ffb04a,#e0761c);color:#3a1d05}
+#btnLang{flex:.6}
 .mbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #170e05}
 
 /* ---------- Кнопки керування ---------- */
@@ -76,9 +66,32 @@ body{display:flex;justify-content:center;align-items:stretch}
 .ctl svg{width:44%;max-width:70px;max-height:62%;height:auto;fill:currentColor;filter:drop-shadow(0 2px 1px rgba(0,0,0,.4));pointer-events:none}
 .ctl.on{transform:translateY(4px);box-shadow:0 1px 0 #223a0e,0 2px 5px rgba(0,0,0,.45),inset 0 2px 6px rgba(0,0,0,.25);
   background:radial-gradient(circle at 35% 28%,#c6e88a 0%,#7cae45 55%,#4a7627 100%)}
+
+/* ---------- Горизонтально: гра на весь екран, кнопки поверх сцени ---------- */
+@media (orientation:landscape){
+  #safe{padding:var(--sat) var(--sar) var(--sab) var(--sal)}
+  #brand{display:none}
+  #device{display:block;padding:0;max-width:none;background:#241709}
+  #device #screen{position:fixed;inset:0;display:block;width:auto;max-width:none}
+  #device #bezel{position:fixed;inset:0;padding:0;border-radius:0;background:none;box-shadow:none}
+  #device #lcd{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#6f9f55}
+  #modes{display:block;width:0;height:0}
+  .mbtn{position:fixed;z-index:3;width:70px;height:30px;flex:none;border-radius:8px;opacity:.9}
+  #btnA{top:calc(var(--sat) + 8px);left:calc(var(--sal) + 8px)}
+  #btnB{top:calc(var(--sat) + 44px);left:calc(var(--sal) + 8px)}
+  #btnPause{top:calc(var(--sat) + 8px);right:calc(var(--sar) + 8px)}
+  #btnSound{top:calc(var(--sat) + 44px);right:calc(var(--sar) + 8px)}
+  #btnLang{top:auto;bottom:calc(var(--sab) + 8px);left:calc(var(--sal) + 8px);width:46px}
+  .pad{position:fixed;z-index:3;top:calc(var(--sat) + (100% - var(--sat) - var(--sab)) / 2);transform:translateY(-50%);gap:10px}
+  #padL{left:calc(var(--sal) + 8px)}
+  #padR{right:calc(var(--sar) + 8px)}
+  .ctl{width:76px;height:clamp(50px,16vh,66px);border-radius:18px;opacity:.84}
+  .ctl.on{opacity:1}
+}
 </style>
 </head>
 <body>
+<div id="safe"></div>
 <div id="device">
   <section id="screen">
     <div id="brand">Лови яйця</div>
@@ -88,6 +101,7 @@ body{display:flex;justify-content:center;align-items:stretch}
       <button class="mbtn" id="btnB" aria-label="Гра Б">ГРА Б</button>
       <button class="mbtn" id="btnPause" aria-label="Пауза">ПАУЗА</button>
       <button class="mbtn" id="btnSound" aria-label="Звук">ЗВУК</button>
+      <button class="mbtn" id="btnLang" aria-label="Мова">UA</button>
     </div>
   </section>
 
@@ -115,7 +129,7 @@ if (tg) {
   try { tg.setHeaderColor('#4b301c'); } catch (e) {}
   try { tg.setBackgroundColor('#4b301c'); } catch (e) {}
   try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
-  try { if (tg.onEvent) tg.onEvent('viewportChanged', () => fit()); } catch (e) {}
+  try { if (tg.onEvent) ['viewportChanged', 'fullscreenChanged', 'safeAreaChanged', 'contentSafeAreaChanged'].forEach(ev => tg.onEvent(ev, () => setTimeout(fit, 60))); } catch (e) {}
 }
 function haptic(kind) {
   try {
@@ -127,6 +141,29 @@ function haptic(kind) {
     else if (kind === 'start' || kind === 'hare') h.notificationOccurred('success');
   } catch (e) {}
 }
+
+/* =====================================================================
+   МОВИ (українська за замовчуванням)
+   ===================================================================== */
+const LS_LANG = 'nupogodi_lang_v1';
+const LANGS = ['uk', 'en', 'es'];
+const I18N = {
+  uk: { code: 'UA', brand: 'Лови яйця', title: 'Лови яйця', gameA: 'ГРА А', gameB: 'ГРА Б', pause: 'ПАУЗА', resume: 'ДАЛІ',
+        sound: 'ЗВУК ♪', mute: 'ТИХО', best: 'РЕК', lives: 'ЖИТТЯ:', catchEggs: 'ЛОВИ ЯЙЦЯ!', pick: 'Обери гру А або Б',
+        over: 'КІНЕЦЬ ГРИ', score: 'Рахунок', newRec: 'НОВИЙ РЕКОРД!', again: 'ГРА А або Б — знову', paused: 'ПАУЗА',
+        lang: 'Мова', ul: 'Верх-Ліво', dl: 'Низ-Ліво', ur: 'Верх-Право', dr: 'Низ-Право' },
+  en: { code: 'EN', brand: 'Catch the Eggs', title: 'Catch the Eggs', gameA: 'GAME A', gameB: 'GAME B', pause: 'PAUSE', resume: 'RESUME',
+        sound: 'SOUND ♪', mute: 'MUTE', best: 'BEST', lives: 'LIVES:', catchEggs: 'CATCH THE EGGS!', pick: 'Pick game A or B',
+        over: 'GAME OVER', score: 'Score', newRec: 'NEW RECORD!', again: 'Game A or B to retry', paused: 'PAUSED',
+        lang: 'Language', ul: 'Up-Left', dl: 'Down-Left', ur: 'Up-Right', dr: 'Down-Right' },
+  es: { code: 'ES', brand: 'Atrapa los huevos', title: 'Atrapa los huevos', gameA: 'JUEGO A', gameB: 'JUEGO B', pause: 'PAUSA', resume: 'SEGUIR',
+        sound: 'SONIDO ♪', mute: 'MUDO', best: 'MEJOR', lives: 'VIDAS:', catchEggs: '¡ATRAPA LOS HUEVOS!', pick: 'Elige juego A o B',
+        over: 'FIN DEL JUEGO', score: 'Puntos', newRec: '¡NUEVO RÉCORD!', again: 'Juego A o B: otra vez', paused: 'PAUSA',
+        lang: 'Idioma', ul: 'Arriba izq.', dl: 'Abajo izq.', ur: 'Arriba der.', dr: 'Abajo der.' }
+};
+let lang = 'uk';
+try { const l = localStorage.getItem(LS_LANG); if (LANGS.indexOf(l) >= 0) lang = l; } catch (e) {}
+const tx = (k) => I18N[lang][k];
 
 /* =====================================================================
    КОНСТАНТИ ТА СТАН
@@ -223,6 +260,7 @@ function tickInterval() {
 
 function startGame(m) {
   ensureAudio();
+  applyFullscreen();
   mode = m;
   score = 0; pen = 0; eggs = []; lastSpawnTray = -1;
   tickAcc = 0; hareT = 0; hareCleared = false; newRecord = false;
@@ -511,29 +549,37 @@ function paintTray(t) {
   ctx.restore();
 }
 
+const EX = { l: 0, r: 0, t: 0, b: 0 };   // наскільки сцена розширена за межі ігрового поля 450x300
+const OFF = { x: 0, y: 0 };               // зсув ігрового поля на екрані (px canvas)
+
 function paintBackground() {
   const saved = ctx; ctx = bgCtx;
-  ctx.setTransform(sc, 0, 0, sc, 0, 0);
-  const R = rng(11);
+  ctx.setTransform(sc, 0, 0, sc, OFF.x, OFF.y);
+  const R = rng(11), X = rng(77);
+  const L = EX.l, Rr = EX.r, Tp = EX.t, Bt = EX.b;
+  const x0 = -L - 12, x1 = W + Rr + 12, yT = -Tp - 12, yB = H + Bt + 12;
 
   // небо
   ctx.fillStyle = lin(0, 0, 0, 175, [[0, '#7fb0c8'], [1, '#dfeae0']]);
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(x0, yT, x1 - x0, yB - yT);
   cloud(120, 34, 1.1, R); cloud(250, 22, 1.2, R); cloud(350, 48, 0.9, R); cloud(60, 60, 0.8, R); cloud(300, 80, 0.8, R);
+  for (let i = 0; i < Math.ceil(L / 80); i++) cloud(-26 - i * 80 - X() * 24, 24 + X() * 60, 0.8 + X() * 0.4, X);
+  for (let i = 0; i < Math.ceil(Rr / 80); i++) cloud(W + 26 + i * 80 + X() * 24, 24 + X() * 60, 0.8 + X() * 0.4, X);
 
   // далекі гори
   ctx.fillStyle = '#93b3b8';
-  poly([[0, 150], [60, 126], [120, 142], [200, 112], [262, 92], [330, 116], [400, 96], [450, 124], [450, 190], [0, 190]]); ctx.fill();
+  poly([[x0, 190], [x0, 138], [-L * 0.55, 118], [0, 150], [60, 126], [120, 142], [200, 112], [262, 92], [330, 116], [400, 96], [450, 124],
+        [W + Rr * 0.45, 104], [x1, 134], [x1, 190]]); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.25)';
   poly([[262, 92], [275, 104], [262, 100], [250, 106]]); ctx.fill();
 
   // зелені пагорби
   ctx.fillStyle = lin(0, 105, 0, 200, [[0, '#7fae5c'], [1, '#5a8c3c']]);
-  ctx.beginPath(); ctx.moveTo(0, 300); ctx.lineTo(0, 168);
+  ctx.beginPath(); ctx.moveTo(x0, yB); ctx.lineTo(x0, 172); ctx.lineTo(0, 168);
   ctx.bezierCurveTo(80, 150, 160, 152, 222, 172);
   ctx.bezierCurveTo(262, 150, 292, 108, 332, 106);
   ctx.bezierCurveTo(382, 104, 422, 128, 450, 140);
-  ctx.lineTo(450, 300); ctx.closePath(); ctx.fill();
+  ctx.lineTo(x1, 146); ctx.lineTo(x1, yB); ctx.closePath(); ctx.fill();
 
   // далекі ялинки
   for (let i = 0; i < 16; i++) { const x = 270 + R() * 175; fir(x, 124 + (x - 270) * 0.17 + R() * 8, 34 + R() * 18, 18 + R() * 6, '#4d7a58', '#5f8d68'); }
@@ -541,6 +587,12 @@ function paintBackground() {
   fir(46, 182, 92, 44, '#2f5a3a', '#3f7348');
   fir(232, 178, 84, 40, '#2f5a3a', '#3f7348');
   fir(262, 176, 70, 34, '#336340', '#437b4c');
+  const sideFirs = (from, to) => {
+    const n = Math.ceil(Math.abs(to - from) / 24);
+    for (let i = 0; i < n; i++) { const x = Math.min(from, to) + X() * Math.abs(to - from); fir(x, 164 + X() * 16, 38 + X() * 24, 20 + X() * 6, '#4d7a58', '#5f8d68'); }
+  };
+  if (L > 8) sideFirs(-L, 0);
+  if (Rr > 8) sideFirs(W, W + Rr);
 
   paintCabin();
 
@@ -548,13 +600,15 @@ function paintBackground() {
   fir(352, 192, 122, 54, '#2b5436', '#3a6c45');
   fir(386, 188, 134, 58, '#2f5a3a', '#3f7348');
   fir(414, 196, 116, 52, '#2b5436', '#3a6c45');
+  for (let k = 0; k < Math.ceil(Rr / 60); k++) fir(W + 14 + k * 56 + X() * 12, 186 + X() * 10, 104 + X() * 32, 48 + X() * 10, k % 2 ? '#2b5436' : '#2f5a3a', k % 2 ? '#3a6c45' : '#3f7348');
+  for (let k = 0; k < Math.ceil(L / 60); k++) fir(-14 - k * 56 - X() * 12, 186 + X() * 10, 104 + X() * 32, 48 + X() * 10, k % 2 ? '#2b5436' : '#2f5a3a', k % 2 ? '#3a6c45' : '#3f7348');
 
   // луг
   ctx.fillStyle = lin(0, 182, 0, 300, [[0, '#92bd5c'], [1, '#4d8734']]);
-  ctx.beginPath(); ctx.moveTo(0, 300); ctx.lineTo(0, 202);
+  ctx.beginPath(); ctx.moveTo(x0, yB); ctx.lineTo(x0, 204); ctx.lineTo(0, 202);
   ctx.bezierCurveTo(60, 188, 120, 184, 230, 192);
   ctx.bezierCurveTo(320, 182, 390, 184, 450, 198);
-  ctx.lineTo(450, 300); ctx.closePath(); ctx.fill();
+  ctx.lineTo(x1, 200); ctx.lineTo(x1, yB); ctx.closePath(); ctx.fill();
 
   // стежка
   ctx.fillStyle = lin(0, 178, 0, 264, [[0, '#cfa86e'], [1, '#a8793f']]);
@@ -570,6 +624,8 @@ function paintBackground() {
 
   fence(318, 200, 414, 184, 6);
   fence(34, 220, 112, 204, 4);
+  if (Rr > 40) fence(W + 14, 186, W + Math.min(Rr, 120), 190, Math.max(2, Math.round(Math.min(Rr, 120) / 18)));
+  if (L > 40) fence(-Math.min(L, 120), 206, -12, 212, Math.max(2, Math.round(Math.min(L, 120) / 18)));
 
   // трава та квіти
   for (let i = 0; i < 170; i++) {
@@ -581,6 +637,21 @@ function paintBackground() {
     const x = R() * 450, y = 210 + R() * 80;
     ctx.fillStyle = R() > 0.5 ? '#fdfdf0' : '#f6d54a'; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, PI2); ctx.fill();
   }
+  const sideGrass = (a, b) => {
+    const w = b - a, n = Math.round(w * 0.4), yMax = yB - 200;
+    for (let i = 0; i < n; i++) {
+      const x = a + X() * w, y = 198 + X() * yMax;
+      ctx.strokeStyle = X() > 0.5 ? '#3f7a2c' : '#a8d06a'; ctx.lineWidth = 1; ctx.lineCap = 'round';
+      line(x, y, x - 2, y - 5); line(x, y, x + 1, y - 6); line(x, y, x + 3, y - 4);
+    }
+    for (let i = 0; i < Math.round(w * 0.07); i++) {
+      const x = a + X() * w, y = 210 + X() * (yB - 220);
+      ctx.fillStyle = X() > 0.5 ? '#fdfdf0' : '#f6d54a'; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, PI2); ctx.fill();
+    }
+  };
+  if (L > 8) sideGrass(x0, 0);
+  if (Rr > 8) sideGrass(W, x1);
+  if (Bt > 8) sideGrass(0, W);
 
   // дощата сцена
   ctx.fillStyle = lin(0, 262, 0, 274, [[0, '#c38f55'], [1, '#9b6c3b']]);
@@ -599,12 +670,12 @@ function paintBackground() {
   // дерев'яні стовпи
   [[0, 34], [416, 34]].forEach(p => {
     ctx.fillStyle = lin(p[0], 0, p[0] + p[1], 0, [[0, '#7d5733'], [0.55, '#5f3f22'], [1, '#432a14']]);
-    ctx.fillRect(p[0], 0, p[1], H);
+    ctx.fillRect(p[0], yT, p[1], yB - yT);
     ctx.strokeStyle = 'rgba(25,12,3,.35)'; ctx.lineWidth = 0.9;
-    for (let i = 0; i < 9; i++) { const x = p[0] + 3 + R() * 28; line(x, 0, x + (R() - 0.5) * 3, H); }
+    for (let i = 0; i < 9; i++) { const x = p[0] + 3 + R() * 28; line(x, yT, x + (R() - 0.5) * 3, yB); }
     ctx.fillStyle = 'rgba(30,15,5,.4)';
     for (let i = 0; i < 4; i++) { ell(p[0] + 8 + R() * 18, 30 + R() * 240, 3, 5); ctx.fill(); }
-    ctx.fillStyle = 'rgba(255,225,170,.18)'; ctx.fillRect(p[0] + (p[0] ? 2 : 3), 0, 2, H);
+    ctx.fillStyle = 'rgba(255,225,170,.18)'; ctx.fillRect(p[0] + (p[0] ? 2 : 3), yT, 2, yB - yT);
   });
 
   // лотки
@@ -623,23 +694,36 @@ function paintBackground() {
   moss(16, 150, 24, 20, R, 2, 5); moss(434, 130, 24, 20, R, 2, 5);
 
   // м'яка віньєтка
-  ctx.fillStyle = rad(W / 2, H / 2, 90, 290, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(10,20,5,.38)']]);
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = rad(W / 2, H / 2, 90, 290 + Math.max(L, Rr, Tp, Bt), [[0, 'rgba(0,0,0,0)'], [1, 'rgba(10,20,5,.38)']]);
+  ctx.fillRect(x0, yT, x1 - x0, yB - yT);
 
   ctx = saved;
 }
 
+const safeEl = document.getElementById('safe');
+let fitKey = '';
+function readInsets(dpr) {
+  const cs = getComputedStyle(safeEl);
+  const f = (v) => (parseFloat(v) || 0) * dpr;
+  return { t: f(cs.paddingTop), r: f(cs.paddingRight), b: f(cs.paddingBottom), l: f(cs.paddingLeft) };
+}
 function fit() {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  const w = Math.max(300, Math.round(r.width * dpr));
-  const h = Math.round(w * 2 / 3);
-  if (canvas.width !== w || canvas.height !== h || bgCanvas.width !== w) {
-    canvas.width = w; canvas.height = h;
-    bgCanvas.width = w; bgCanvas.height = h;
-    sc = w / W;
-    paintBackground();
-  }
+  const cw = Math.max(300, Math.round(r.width * dpr));
+  const ch = Math.max(200, Math.round(r.height * dpr));
+  const ins = readInsets(dpr);
+  const aw = Math.max(100, cw - ins.l - ins.r), ah = Math.max(100, ch - ins.t - ins.b);
+  const s = Math.min(aw / W, ah / H);
+  const ox = ins.l + (aw - W * s) / 2, oy = ins.t + (ah - H * s) / 2;
+  const key = [cw, ch, Math.round(ox), Math.round(oy), s.toFixed(3)].join('|');
+  if (key === fitKey) return;
+  fitKey = key;
+  canvas.width = cw; canvas.height = ch;
+  bgCanvas.width = cw; bgCanvas.height = ch;
+  sc = s; OFF.x = ox; OFF.y = oy;
+  EX.l = ox / s; EX.r = (cw - ox) / s - W; EX.t = oy / s; EX.b = (ch - oy) / s - H;
+  paintBackground();
 }
 
 /* =====================================================================
@@ -928,12 +1012,12 @@ function drawHud() {
   ctx.fillStyle = 'rgba(10,12,14,.94)'; rrect(258, 8, 114, 60, 8); ctx.fill();
   ctx.strokeStyle = '#c9954a'; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; rrect(260.5, 10.5, 109, 55, 6); ctx.stroke();
-  txt(mode === 'A' ? 'ГРА А' : 'ГРА Б', 266, 21, 9, 'left', '#f3b455');
-  txt('РЕК ' + best[mode], 364, 21, 9, 'right', '#9aa4ab');
+  txt(tx(mode === 'A' ? 'gameA' : 'gameB'), 266, 21, 9, 'left', '#f3b455');
+  txt(tx('best') + ' ' + best[mode], 364, 21, 9, 'right', '#9aa4ab');
   ctx.shadowColor = 'rgba(140,255,255,.7)'; ctx.shadowBlur = 6;
   txt(String(score).padStart(4, '0'), 315, 47, 26, 'center', '#f2fbff');
   ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-  txt('ЖИТТЯ:', 266, 61, 9, 'left', '#f3b455');
+  txt(tx('lives'), 266, 61, 9, 'left', '#f3b455');
   for (let i = 0; i < MAX_LIVES; i++) drawHeart(322 + i * 17, 58, 1.1, i < MAX_LIVES - pen);
 }
 
@@ -1006,12 +1090,12 @@ function drawDynamic() {
   drawHud();
 
   if (state === 'idle') {
-    drawOverlay([['ЛОВИ ЯЙЦЯ!', 15, '#ffc65a'], ['Обери гру А або Б', 11, '#f6ead0']]);
+    drawOverlay([[tx('catchEggs'), 15, '#ffc65a'], [tx('pick'), 11, '#f6ead0']]);
   } else if (state === 'over') {
-    drawOverlay([['КІНЕЦЬ ГРИ', 15, '#ff7a6a'], ['Рахунок: ' + score, 12, '#f6ead0'],
-      [newRecord ? 'НОВИЙ РЕКОРД!' : 'ГРА А або Б — знову', 11, blink ? '#ffc65a' : '#f6ead0']]);
+    drawOverlay([[tx('over'), 15, '#ff7a6a'], [tx('score') + ': ' + score, 12, '#f6ead0'],
+      [newRecord ? tx('newRec') : tx('again'), 11, blink ? '#ffc65a' : '#f6ead0']]);
   } else if (state === 'paused') {
-    drawOverlay([['ПАУЗА', 15, '#ffc65a']]);
+    drawOverlay([[tx('paused'), 15, '#ffc65a']]);
   }
 }
 
@@ -1019,7 +1103,7 @@ function render() {
   ctx = mainCtx;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(bgCanvas, 0, 0);
-  ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  ctx.setTransform(sc, 0, 0, sc, OFF.x, OFF.y);
   drawDynamic();
 }
 
@@ -1030,13 +1114,25 @@ const btnA = document.getElementById('btnA');
 const btnB = document.getElementById('btnB');
 const btnPause = document.getElementById('btnPause');
 const btnSound = document.getElementById('btnSound');
+const btnLang = document.getElementById('btnLang');
+const brandEl = document.getElementById('brand');
+const CTL_KEYS = ['ul', 'dl', 'ur', 'dr'];
 
 function updateUI() {
   btnA.classList.toggle('on', mode === 'A' && state !== 'idle');
   btnB.classList.toggle('on', mode === 'B' && state !== 'idle');
-  btnPause.textContent = state === 'paused' ? 'ДАЛІ' : 'ПАУЗА';
+  btnA.textContent = tx('gameA'); btnA.setAttribute('aria-label', tx('gameA'));
+  btnB.textContent = tx('gameB'); btnB.setAttribute('aria-label', tx('gameB'));
+  btnPause.textContent = state === 'paused' ? tx('resume') : tx('pause');
+  btnPause.setAttribute('aria-label', tx('pause'));
   btnSound.classList.toggle('on', soundOn);
-  btnSound.textContent = soundOn ? 'ЗВУК ♪' : 'ТИХО';
+  btnSound.textContent = soundOn ? tx('sound') : tx('mute');
+  btnSound.setAttribute('aria-label', tx('sound'));
+  btnLang.textContent = tx('code'); btnLang.setAttribute('aria-label', tx('lang'));
+  brandEl.textContent = tx('brand');
+  document.title = tx('title');
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.ctl').forEach(b => b.setAttribute('aria-label', tx(CTL_KEYS[+b.dataset.pos])));
 }
 
 document.querySelectorAll('.ctl').forEach(b => {
@@ -1049,6 +1145,13 @@ document.querySelectorAll('.ctl').forEach(b => {
 btnA.addEventListener('pointerdown', e => { e.preventDefault(); startGame('A'); });
 btnB.addEventListener('pointerdown', e => { e.preventDefault(); startGame('B'); });
 btnPause.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); togglePause(); });
+btnLang.addEventListener('pointerdown', e => {
+  e.preventDefault(); ensureAudio();
+  lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+  try { localStorage.setItem(LS_LANG, lang); } catch (err) {}
+  updateUI();
+  sMove(1);
+});
 btnSound.addEventListener('pointerdown', e => {
   e.preventDefault(); ensureAudio();
   soundOn = !soundOn;
@@ -1082,6 +1185,23 @@ document.addEventListener('touchmove', e => e.preventDefault(), { passive: false
 
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', () => setTimeout(fit, 120));
+
+// Горизонтально в Telegram: повний екран (лише на телефонах); у вертикальному режимі — вихід із повного екрана
+const landMQ = window.matchMedia ? window.matchMedia('(orientation: landscape)') : null;
+function applyFullscreen() {
+  if (!tg || !landMQ) return;
+  try {
+    if (!/android|ios/i.test(tg.platform || '')) return;
+    if (!(tg.isVersionAtLeast && tg.isVersionAtLeast('8.0'))) return;
+    if (landMQ.matches) { if (tg.requestFullscreen && !tg.isFullscreen) tg.requestFullscreen(); }
+    else if (tg.exitFullscreen && tg.isFullscreen) tg.exitFullscreen();
+  } catch (e) {}
+}
+if (landMQ) {
+  const onOrient = () => { applyFullscreen(); setTimeout(fit, 150); setTimeout(fit, 500); };
+  if (landMQ.addEventListener) landMQ.addEventListener('change', onOrient);
+  else if (landMQ.addListener) landMQ.addListener(onOrient);
+}
 if (window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
 
 /* =====================================================================
@@ -1099,6 +1219,7 @@ function frame(now) {
 
 fit();
 updateUI();
+applyFullscreen();
 requestAnimationFrame(frame);
 })();
 </script>
